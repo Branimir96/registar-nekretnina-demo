@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registar cijena nekretnina RH — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --surface2: #F0EEE9;
+    --border: #E2DED7;
+    --text: #1A1917;
+    --text2: #6B6860;
+    --text3: #9B998F;
+    --blue: #1B4FD8;
+    --blue-light: #EEF2FF;
+    --blue-mid: #C7D4F8;
+    --green: #166534;
+    --green-light: #DCFCE7;
+    --amber: #92400E;
+    --amber-light: #FEF3C7;
+    --red: #991B1B;
+    --red-light: #FEE2E2;
+    --accent: #1B4FD8;
+    --radius: 8px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--blue);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon svg { display: block; }
+
+  .logo-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .logo-text span { color: var(--blue); }
+
+  .demo-badge {
+    background: #FEF9C3;
+    color: #854D0E;
+    border: 1px solid #FDE68A;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: .02em;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .header-link {
+    font-size: 13px;
+    color: var(--text2);
+    text-decoration: none;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: background .15s;
+  }
+  .header-link:hover { background: var(--surface2); color: var(--text); }
+
+  /* ── HERO BANNER ── */
+  .hero {
+    background: var(--blue);
+    color: white;
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.05);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero h1 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-bottom: .5rem;
+    line-height: 1.2;
+  }
+
+  .hero p {
+    font-size: 14px;
+    opacity: .8;
+    max-width: 540px;
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+
+  .hero-notice strong { font-weight: 600; }
+
+  /* ── MAIN LAYOUT ── */
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem 4rem;
+  }
+
+  /* ── FILTERS ── */
+  .filter-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .filter-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-right: 4px;
+  }
+
+  .filter-bar select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 6px 28px 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--text);
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B6860' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .filter-bar select:hover { border-color: #B0ADA6; }
+  .filter-bar select:focus { outline: none; border-color: var(--blue); }
+
+  /* ── STAT CARDS ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+  }
+
+  .stat-card .label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 6px;
+  }
+
+  .stat-card .value {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    line-height: 1.1;
+  }
+
+  .stat-card .delta {
+    font-size: 11px;
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+  .delta.up { color: var(--red); }
+  .delta.dn { color: var(--green); }
+  .delta.nu { color: var(--text3); }
+
+  /* ── TWO-COL GRID ── */
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .card-head {
+    padding: .875rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+
+  .card-body { padding: 1.25rem; }
+
+  /* ── TABLE ── */
+  .tbl-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    padding: 0 10px 8px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--border);
+    transition: background .1s;
+  }
+  tbody tr:hover { background: var(--bg); }
+
+  tbody td {
+    padding: 8px 10px;
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  .td-loc { color: var(--text); font-weight: 500; }
+  .td-loc small { display: block; font-weight: 400; color: var(--text3); font-size: 11px; }
+
+  .td-price {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .td-total {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .td-date { color: var(--text3); font-size: 12px; }
+
+  .pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 20px;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+  }
+  .pill-new { background: var(--green-light); color: var(--green); }
+  .pill-old { background: var(--surface2); color: var(--text3); }
+
+  /* ── CHART ── */
+  .chart-wrap { position: relative; height: 250px; }
+
+  /* ── INFO SECTION ── */
+  .info-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .info-block h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: .5rem;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .info-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .icon-blue { background: var(--blue-light); color: var(--blue); }
+  .icon-amber { background: var(--amber-light); color: var(--amber); }
+  .icon-green { background: var(--green-light); color: var(--green); }
+
+  .info-block p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  /* ── CTA STRIP ── */
+  .cta-strip {
+    background: #EEF2FF;
+    border: 1px solid var(--blue-mid);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .cta-strip p {
+    font-size: 13.5px;
+    color: #1e3a8a;
+    max-width: 600px;
+    line-height: 1.5;
+  }
+
+  .cta-strip strong { font-weight: 600; }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--blue);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: opacity .15s;
+  }
+  .cta-btn:hover { opacity: .88; }
+
+  /* ── COUNTRY TABLE ── */
+  .country-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .country-table th {
+    font-size: 11px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: .06em;
+    padding: 0 10px 8px; text-align: left;
+  }
+  .country-table td { padding: 7px 10px; border-top: 1px solid var(--border); color: var(--text); }
+  .tick { color: var(--green); font-weight: 700; }
+  .cross { color: var(--red); }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 12px;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .site-footer a { color: var(--blue); text-decoration: none; }
+  .site-footer a:hover { text-decoration: underline; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 720px) {
+    .page { padding: 1rem; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .grid2 { grid-template-columns: 1fr; }
+    .info-section { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 20px; }
+    .site-header { padding: 0 1rem; }
+    .hero { padding: 1.5rem 1rem; }
+    .header-link { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <rect x="1" y="9" width="4" height="8" rx="1" fill="white" opacity=".7"/>
+        <rect x="7" y="5" width="4" height="12" rx="1" fill="white" opacity=".9"/>
+        <rect x="13" y="1" width="4" height="16" rx="1" fill="white"/>
+      </svg>
+    </div>
+    <span class="logo-text">Registar cijena <span>nekretnina RH</span></span>
+  </div>
+  <div class="header-right">
+    <span class="demo-badge">⚠ DEMO — fiktivni podaci</span>
+    <a href="https://mpgi.gov.hr" target="_blank" class="header-link">MPGI ↗</a>
+    <a href="https://ispu.mgipu.hr" target="_blank" class="header-link">ISPU karta ↗</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Kakav bi bio javni registar<br>prodajnih cijena stanova u Hrvatskoj</h1>
+    <p>Podaci o stvarnim transakcijskim cijenama postoje — u sustavu eNekretnine Ministarstva prostornog uređenja. Ovaj portal demonstrira kako bi izgledalo kada bi bili javno dostupni, kao što je to slučaj u UK, Norveškoj i Finskoj.</p>
+    <div class="hero-notice">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/><line x1="7" y1="6" x2="7" y2="9.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="4.5" r=".8" fill="white"/></svg>
+      <span>Svi podaci na ovom portalu su <strong>fiktivni</strong>. Portal je dio kampanje za transparentnost tržišta nekretnina u RH.</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="page">
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <span class="filter-label">Filteri</span>
+    <select id="sel-grad">
+      <option value="">Svi gradovi</option>
+      <option value="Zagreb">Zagreb</option>
+      <option value="Split">Split</option>
+      <option value="Rijeka">Rijeka</option>
+      <option value="Osijek">Osijek</option>
+    </select>
+    <select id="sel-kvart">
+      <option value="">Svi kvartovi</option>
+      <option value="Centar">Centar</option>
+      <option value="Trešnjevka">Trešnjevka</option>
+      <option value="Novi Zagreb">Novi Zagreb</option>
+      <option value="Maksimir">Maksimir</option>
+      <option value="Gornji Grad">Gornji Grad</option>
+      <option value="Črnomerec">Črnomerec</option>
+    </select>
+    <select id="sel-tip">
+      <option value="">Sve vrste</option>
+      <option value="novogradnja">Novogradnja</option>
+      <option value="starogradnja">Starogradnja</option>
+    </select>
+    <select id="sel-god">
+      <option value="2024">2024.</option>
+      <option value="2023">2023.</option>
+      <option value="2022">2022.</option>
+    </select>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="label">Transakcija</div>
+      <div class="value" id="st-n">3.847</div>
+      <div class="delta up" id="st-nd">↓ 5,1% vs. 2023.</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Medijalna cijena/m²</div>
+      <div class="value" id="st-ppm">2.760 €</div>
+      <div class="delta up" id="st-ppmd">↑ 9,0% vs. 2023.</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Medijalna površina</div>
+      <div class="value" id="st-sqm">58 m²</div>
+      <div class="delta nu">Stanovi i apartmani</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Raspon cijena/m²</div>
+      <div class="value" id="st-range" style="font-size:16px;margin-top:3px">1.400–5.200 €</div>
+      <div class="delta nu">10. – 90. percentil</div>
+    </div>
+  </div>
+
+  <!-- TABLE + CHART -->
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Posljednje transakcije</span>
+        <span style="font-size:11px;color:var(--text3)">Anonomizirano — bez osobnih podataka</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lokacija</th>
+              <th>m²</th>
+              <th>€/m²</th>
+              <th>Ukupno</th>
+              <th>Datum</th>
+              <th>Vrsta</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">Kretanje cijena (€/m²)</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap"><canvas id="chart-line"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DISTRIBUTION CHART -->
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-head">
+      <span class="card-title">Raspodjela cijena/m² — Zagreb 2024.</span>
+      <span style="font-size:11px;color:var(--text3)">Broj transakcija po cjenovnom razredu</span>
+    </div>
+    <div class="card-body">
+      <div style="position:relative;height:180px"><canvas id="chart-bar"></canvas></div>
+    </div>
+  </div>
+
+  <!-- INFO SECTION -->
+  <div class="info-section">
+    <div class="info-block">
+      <h3><span class="info-icon icon-blue">?</span> Zašto ovi podaci ne postoje?</h3>
+      <p>Podaci o realiziranim cijenama nekretnina postoje u državnoj bazi <strong>eNekretnine</strong>, ali su zakonski dostupni samo ovlaštenim procjeniteljima i posrednicima — upravo onima koji imaju komercijalni interes u transakcijama.</p>
+    </div>
+    <div class="info-block">
+      <h3><span class="info-icon icon-amber">!</span> Kolika je razlika?</h3>
+      <p>Istraživanja Burze nekretnina pokazuju da su <strong>oglasne cijene prosječno 30% više</strong> od realiziranih. Stan oglašen za 200.000 € najvjerojatnije je prodan za 140–150.000 €. Kupci bez pristupa podacima preplaćuju ili propuštaju dobre kupnje.</p>
+    </div>
+    <div class="info-block">
+      <h3><span class="info-icon icon-green">✓</span> Što treba promijeniti?</h3>
+      <p>Dovoljno je da Ministarstvo promijeni <strong>Pravilnik o informacijskom sustavu tržišta nekretnina</strong> (NN 68/2020) — bez novog zakona, bez saborskog postupka. Osobni podaci stranaka ne bi se objavljivali.</p>
+    </div>
+  </div>
+
+  <!-- COUNTRY COMPARISON -->
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-head">
+      <span class="card-title">Usporedba s EU zemljama</span>
+    </div>
+    <div class="card-body">
+      <table class="country-table">
+        <thead>
+          <tr>
+            <th>Zemlja</th>
+            <th>Javne transakcijske cijene?</th>
+            <th>Platforma</th>
+            <th>GDPR problemi?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Ujedinjeno Kraljevstvo</strong></td><td><span class="tick">✓ Da</span> — adresa, iznos, datum</td><td>HM Land Registry (besplatno)</td><td><span class="tick">Ne</span></td></tr>
+          <tr><td><strong>Norveška</strong></td><td><span class="tick">✓ Da</span> — po nekretnini</td><td>Kartverket (besplatno)</td><td><span class="tick">Ne</span></td></tr>
+          <tr><td><strong>Finska</strong></td><td><span class="tick">✓ Da</span> — agregirano i po nekretnini</td><td>Maanmittauslaitos</td><td><span class="tick">Ne</span></td></tr>
+          <tr><td><strong>Nizozemska</strong></td><td><span class="tick">✓ Da</span> — javni registar</td><td>Kadaster</td><td><span class="tick">Ne</span></td></tr>
+          <tr><td><strong>Hrvatska</strong></td><td><span class="cross">✗ Ne</span> — samo ovlašteni korisnici</td><td>eNekretnine (zatvoreno)</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-strip">
+    <p><strong>Pomozite promijeniti ovo.</strong> Pišite saborskim zastupnicima, novinari — istražite temu, građani — zatražite informacije od Ministarstva po Zakonu o pravu na pristup informacijama. Transparentnost ne zahtijeva novi zakon — samo izmjenu Pravilnika.</p>
+    <a href="https://mpgi.gov.hr" target="_blank" class="cta-btn">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 11L11 2M11 2H5M11 2v6" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      MPGI — Ministarstvo
+    </a>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <p>Ovaj demo portal je građanska inicijativa — svi podaci su fiktivni i služe isključivo ilustraciji. &nbsp;·&nbsp;
+  <a href="https://ispu.mgipu.hr" target="_blank">ISPU karta (pravi podaci)</a> &nbsp;·&nbsp;
+  <a href="https://podaci.dzs.hr" target="_blank">DZS statistike</a> &nbsp;·&nbsp;
+  <a href="https://mpgi.gov.hr" target="_blank">MPGI</a>
+  </p>
+</footer>
+
+<script>
+// ── DATA ENGINE ──────────────────────────────────────────────────────────────
+const STREETS = ['Ilica','Vlaška','Maksimirska','Tratinska','Selska','Dubravkin put','Draškovićeva','Varsavska','Heinzelova','Ksaverska','Gajeva','Petrinjska','Šoštarićeva','Ribnjak','Derenčinova','Savska','Branimirova'];
+const QUARTERS = ['Centar','Trešnjevka','Novi Zagreb','Maksimir','Gornji Grad','Črnomerec','Trnje','Sesvete'];
+const BASE_PRICE = {Centar:3250,'Gornji Grad':3700,Maksimir:2900,Trešnjevka:2350,'Novi Zagreb':2150,Črnomerec:2700,Trnje:2550,Sesvete:1900};
+const MONTHS_HR = ['sij.','velj.','ožu.','tra.','svi.','lip.','srp.','kol.','ruj.','lis.','stu.','pro.'];
+
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+
+function genData(n=20){
+  const rows=[];
+  for(let i=0;i<n;i++){
+    const q=QUARTERS[rnd(0,QUARTERS.length-1)];
+    const base=BASE_PRICE[q];
+    const isNew=Math.random()>.45;
+    const ppm=rnd(base-280,base+(isNew?500:200));
+    const sqm=rnd(32,130);
+    rows.push({
+      street:STREETS[rnd(0,STREETS.length-1)],
+      quarter:q,
+      sqm, ppm,
+      total:ppm*sqm,
+      month:rnd(0,11),
+      day:rnd(1,28),
+      isNew,
+      year:2024
+    });
+  }
+  return rows;
+}
+
+let allData = genData(40);
+
+// ── TABLE ────────────────────────────────────────────────────────────────────
+function renderTable(){
+  const tbody = document.getElementById('tbl-body');
+  const gradF = document.getElementById('sel-grad').value;
+  const kvartF = document.getElementById('sel-kvart').value;
+  const tipF = document.getElementById('sel-tip').value;
+
+  let rows = allData;
+  if(kvartF) rows = rows.filter(r=>r.quarter===kvartF);
+  if(tipF==='novogradnja') rows = rows.filter(r=>r.isNew);
+  if(tipF==='starogradnja') rows = rows.filter(r=>!r.isNew);
+
+  tbody.innerHTML = '';
+  rows.slice(0,14).forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="td-loc">${r.street}<small>${r.quarter}</small></td>
+      <td>${r.sqm}</td>
+      <td class="td-price">${r.ppm.toLocaleString('hr-HR')} €</td>
+      <td class="td-total">${r.total.toLocaleString('hr-HR')} €</td>
+      <td class="td-date">${r.day}. ${MONTHS_HR[r.month]} ${r.year}.</td>
+      <td><span class="pill ${r.isNew?'pill-new':'pill-old'}">${r.isNew?'Novogradnja':'Starogradnja'}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // update stats
+  const ppms = rows.map(r=>r.ppm).sort((a,b)=>a-b);
+  const med = ppms.length ? ppms[Math.floor(ppms.length/2)] : 0;
+  const sqms = rows.map(r=>r.sqm).sort((a,b)=>a-b);
+  const medSqm = sqms.length ? sqms[Math.floor(sqms.length/2)] : 0;
+  const p10 = ppms[Math.floor(ppms.length*.1)]||0;
+  const p90 = ppms[Math.floor(ppms.length*.9)]||0;
+
+  document.getElementById('st-n').textContent = rows.length.toLocaleString('hr-HR');
+  document.getElementById('st-ppm').textContent = med.toLocaleString('hr-HR')+' €';
+  document.getElementById('st-sqm').textContent = medSqm+' m²';
+  document.getElementById('st-range').textContent = p10.toLocaleString('hr-HR')+'–'+p90.toLocaleString('hr-HR')+' €';
+}
+
+// ── LINE CHART ───────────────────────────────────────────────────────────────
+const labels12 = ['Q1 \'22','Q2 \'22','Q3 \'22','Q4 \'22','Q1 \'23','Q2 \'23','Q3 \'23','Q4 \'23','Q1 \'24','Q2 \'24','Q3 \'24','Q4 \'24'];
+const lineDatasets = [
+  {label:'Centar',      data:[2800,2860,2930,2990,3060,3110,3190,3240,3290,3360,3410,3460], borderColor:'#1B4FD8',tension:.4,pointRadius:2,borderWidth:2,backgroundColor:'transparent'},
+  {label:'Maksimir',    data:[2400,2440,2490,2530,2580,2630,2690,2730,2770,2830,2860,2910], borderColor:'#166534',tension:.4,pointRadius:2,borderWidth:2,backgroundColor:'transparent'},
+  {label:'Trešnjevka',  data:[2050,2090,2130,2160,2200,2240,2290,2320,2360,2400,2440,2460], borderColor:'#B45309',tension:.4,pointRadius:2,borderWidth:2,backgroundColor:'transparent'},
+  {label:'Novi Zagreb', data:[1850,1890,1930,1970,2010,2060,2110,2150,2180,2210,2240,2270], borderColor:'#991B1B',tension:.4,pointRadius:2,borderWidth:2,backgroundColor:'transparent'},
+];
+
+new Chart(document.getElementById('chart-line'),{
+  type:'line',
+  data:{labels:labels12, datasets:lineDatasets},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:10,font:{size:11,family:'DM Sans'},padding:12,color:'#6B6860'}}},
+    scales:{
+      x:{ticks:{font:{size:10,family:'DM Mono'},color:'#9B998F',maxRotation:0},grid:{display:false},border:{display:false}},
+      y:{ticks:{font:{size:10,family:'DM Mono'},color:'#9B998F',callback:v=>v.toLocaleString('hr-HR')+'€'},grid:{color:'rgba(0,0,0,.05)'},border:{display:false}}
+    }
+  }
+});
+
+// ── BAR CHART ────────────────────────────────────────────────────────────────
+const barLabels=['<1.500','1.500–2.000','2.000–2.500','2.500–3.000','3.000–3.500','3.500–4.000','>4.000'];
+const barData=[42,188,412,534,398,221,52];
+
+new Chart(document.getElementById('chart-bar'),{
+  type:'bar',
+  data:{
+    labels:barLabels,
+    datasets:[{
+      label:'Broj transakcija',
+      data:barData,
+      backgroundColor:'#C7D4F8',
+      borderColor:'#1B4FD8',
+      borderWidth:1,
+      borderRadius:4,
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{font:{size:11,family:'DM Mono'},color:'#9B998F'},grid:{display:false},border:{display:false}},
+      y:{ticks:{font:{size:10,family:'DM Mono'},color:'#9B998F'},grid:{color:'rgba(0,0,0,.05)'},border:{display:false}}
+    }
+  }
+});
+
+// ── EVENTS ───────────────────────────────────────────────────────────────────
+document.querySelectorAll('select').forEach(s=>{
+  s.addEventListener('change',()=>{
+    allData = genData(40);
+    renderTable();
+  });
+});
+
+renderTable();
+</script>
+</body>
+</html>
